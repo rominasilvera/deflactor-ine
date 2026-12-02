@@ -10,10 +10,11 @@ Shiny app and R functions to update (or deflate) monetary values between two dat
 ## Run
 
 ```sh
+Rscript -e "renv::restore()"
 Rscript -e "shiny::runApp('.', launch.browser = TRUE)"
 ```
 
-Requires R ≥ 4.1 and the packages `shiny`, `bslib`, `bsicons`, `ggplot2`, `httr2`, `jsonlite`.
+Requires R ≥ 4.1 and the packages `shiny`, `bslib`, `bsicons`, `ggplot2`, `httr2`, `jsonlite`. `renv::restore()` installs the exact versions pinned in `renv.lock`; the project `.Rprofile` activates renv automatically.
 
 From R, without the app:
 
