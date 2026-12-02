@@ -59,4 +59,9 @@ test_that("report text cites table, series and approximation note", {
   expect_match(txt, "IPC290751", fixed = TRUE)
   expect_match(txt, "1.110,00 €", fixed = TRUE)
   expect_match(txt, "último disponible", fixed = TRUE)
+  expect_no_match(txt, "https://", fixed = TRUE)
+
+  html <- texto_justificacion(r, html = TRUE)
+  expect_match(html, '<a href="https://www.ine.es/jaxiT3/Tabla.htm?t=24077" target="_blank" rel="noopener">tabla 24077</a>', fixed = TRUE)
+  expect_match(html, "1.110,00 €", fixed = TRUE)
 })

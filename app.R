@@ -44,7 +44,7 @@ ui <- page_sidebar(
     card_header("Texto para el informe",
                 class = "d-flex justify-content-between align-items-center",
                 actionButton("copiar", "Copiar", icon = icon("copy"), class = "btn-sm btn-outline-primary")),
-    tags$p(id = "texto", textOutput("texto", inline = TRUE))
+    tags$p(uiOutput("texto", inline = TRUE))
   ),
   layout_columns(
     col_widths = c(8, 4),
@@ -53,7 +53,17 @@ ui <- page_sidebar(
   ),
   tags$script(HTML(
     "$(document).on('click', '#copiar', function() {
-       navigator.clipboard.writeText($('#texto').text());
+       // Copy as HTML so the table link survives pasting into Word;
+       // plain text (without the URL) as fallback.
+       const el = document.getElementById('texto');
+       if (window.ClipboardItem) {
+         navigator.clipboard.write([new ClipboardItem({
+           'text/html':  new Blob([el.innerHTML], {type: 'text/html'}),
+           'text/plain': new Blob([el.innerText], {type: 'text/plain'})
+         })]);
+       } else {
+         navigator.clipboard.writeText(el.innerText);
+       }
        $(this).html('<i class=\"fa fa-check\"></i> Copiado');
        setTimeout(() => $('#copiar').html('<i class=\"fa fa-copy\"></i> Copiar'), 1500);
      });"))
@@ -93,7 +103,7 @@ server <- function(input, output, session) {
   output$valor <- renderText(fmt_eur(res()$valor))
   output$coef  <- renderText(fmt_num(res()$coeficiente, 4))
   output$var   <- renderText(fmt_pct(res()$variacion_pct))
-  output$texto <- renderText(texto_justificacion(res()))
+  output$texto <- renderUI(HTML(texto_justificacion(res(), html = TRUE)))
 
   output$aviso <- renderUI({
     r <- res()

@@ -97,7 +97,9 @@ actualizar_valor <- function(importe, fecha_origen, fecha_destino = Sys.Date(),
 # Report text -----------------------------------------------------------------
 
 # Paragraph ready to paste into a valuation report, citing source and table.
-texto_justificacion <- function(res) {
+# With html = TRUE the table reference becomes a link to the INE table instead
+# of showing the URL.
+texto_justificacion <- function(res, html = FALSE) {
   s    <- res$serie
   per  <- res$periodicidad
   ambito <- if (s$territorio == "Nacional") "nacional" else s$territorio
@@ -106,12 +108,12 @@ texto_justificacion <- function(res) {
 
   txt <- sprintf(paste0(
     "Para %s el importe se ha empleado el %s, %s, ámbito %s, publicado por el ",
-    "Instituto Nacional de Estadística (INE), tabla %s (%s), serie %s. ",
+    "Instituto Nacional de Estadística (INE), %s, serie %s. ",
     "Entre %s (índice %s) y %s (índice %s) el índice registra una variación del %s, ",
     "lo que supone un coeficiente de %s. Aplicado sobre el importe de %s, ",
     "resulta un valor de %s."),
     sentido, INDICES[[s$indice]], tipo, ambito,
-    s$tabla, sprintf(INE_TABLE_URL, s$tabla), s$cod,
+    "\u0001", s$cod,
     art(fmt_periodo(res$origen$periodo, per)), fmt_num(res$origen$valor, 3),
     art(fmt_periodo(res$destino$periodo, per)), fmt_num(res$destino$valor, 3),
     fmt_pct(res$variacion_pct), fmt_num(res$coeficiente, 4),
@@ -122,5 +124,13 @@ texto_justificacion <- function(res) {
       " Al no estar publicado aún el índice de la fecha solicitada, se ha tomado el último disponible (%s).",
       fmt_periodo(max(res$destino$periodo, res$origen$periodo), per)))
   }
-  txt
+
+  # "\u0001" marks where the table reference goes.
+  tabla <- paste("tabla", s$tabla)
+  if (html) {
+    txt   <- as.character(htmltools::htmlEscape(txt))
+    tabla <- sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>',
+                     sprintf(INE_TABLE_URL, s$tabla), tabla)
+  }
+  sub("\u0001", tabla, txt, fixed = TRUE)
 }
